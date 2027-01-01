@@ -362,6 +362,33 @@
       if (label === "Upload" || label === "Загрузить" || label === "Choose file" || label === "Выбрать файл" || label === "Replace file" || label === "Заменить файл" || label === "Download your ref" || label === "Скачать реф-лист" || label === "Скачать лист персонажа") b.style.display = "none";
     });
   }
+  var matrixType = "max7219";
+  try { matrixType = localStorage.getItem("pds-matrix-type") || "max7219"; } catch (e) {}
+  if (matrixType !== "hub75") matrixType = "max7219";
+  window.pdsMatrixType = matrixType;
+
+  function syncMatrixPreview() {
+    window.pdsMatrixType = matrixType;
+    var selected = document.querySelector('[data-pds-step="2"] [id="step-2-panel"] > div:not(#pds-matrix-selector) button[aria-pressed="true"]');
+    if (selected) selected.click();
+  }
+  function ensureMatrixSelector() {
+    var panel = document.querySelector('[data-pds-step="2"] [id="step-2-panel"]');
+    if (!panel || panel.querySelector("#pds-matrix-selector")) return;
+    var wrap = document.createElement("div");
+    wrap.id = "pds-matrix-selector"; wrap.setAttribute("data-pds-notr", "");
+    wrap.innerHTML = '<div class="pds-matrix-heading">Тип матрицы</div><div class="pds-matrix-options" role="group" aria-label="Тип матрицы"><button type="button" data-matrix="max7219" aria-pressed="false">MAX7219</button><button type="button" data-matrix="hub75" aria-pressed="false">HUB75</button></div><p class="pds-matrix-note">MAX7219 — круглые светодиоды. HUB75 — квадратные пиксели панели.</p>';
+    wrap.querySelectorAll("[data-matrix]").forEach(function (button) {
+      button.addEventListener("click", function () {
+        matrixType = button.getAttribute("data-matrix");
+        try { localStorage.setItem("pds-matrix-type", matrixType); } catch (e) {}
+        wrap.querySelectorAll("[data-matrix]").forEach(function (b) { b.setAttribute("aria-pressed", String(b === button)); });
+        syncMatrixPreview();
+      });
+    });
+    panel.insertBefore(wrap, panel.firstChild);
+    wrap.querySelector('[data-matrix="' + matrixType + '"]').setAttribute("aria-pressed", "true");
+  }
   var busy = false;
   var mo = new MutationObserver(function (list) {
     if (busy) return; busy = true;
@@ -372,12 +399,20 @@
         else r.addedNodes.forEach(walk);
       });
     } finally { busy = false; }
+    ensureMatrixSelector();
   });
 
   /* ---------- styles ---------- */
   var css = document.createElement("style");
   css.textContent = [
     ".hud-corner{display:none!important}",
+    "#pds-matrix-selector{border:1px solid var(--line,#263044);border-radius:14px;padding:12px;background:var(--soft,rgba(255,255,255,.025))}",
+    "#pds-matrix-selector .pds-matrix-heading{font-size:13px;font-weight:600;margin-bottom:9px}",
+    "#pds-matrix-selector .pds-matrix-options{display:grid;grid-template-columns:1fr 1fr;gap:8px}",
+    "#pds-matrix-selector button{min-height:42px;border:1px solid var(--line,#263044);border-radius:10px;background:transparent;color:inherit;font:inherit;font-size:13px;cursor:pointer;transition:background .15s,border-color .15s,box-shadow .15s}",
+    "#pds-matrix-selector button[aria-pressed=true]{border-color:var(--led,#338bff);background:rgba(38,120,255,.14);box-shadow:0 0 14px rgba(38,120,255,.18)}",
+    "#pds-matrix-selector button:focus-visible{outline:2px solid var(--led,#338bff);outline-offset:2px}",
+    "#pds-matrix-selector .pds-matrix-note{margin:8px 0 0;color:var(--text-mute,#98a3b8);font-size:12px;line-height:1.55}",
     "[data-pds=openref]{display:none!important}",
     "@media (min-width:1024px){html.pds-mod [data-pds=openref]{display:inline-flex!important}}",
     '[data-pds="download"],[data-pds="openref"]{display:none!important}',
@@ -523,6 +558,8 @@
     if (!root || !document.querySelector('[data-pds="header-actions"]')) return setTimeout(boot, 120);
     document.documentElement.lang = lang;
     busy = true; try { walk(root); } finally { busy = false; }
+    ensureMatrixSelector();
+    ensureMatrixSelector();
     mo.observe(root, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ATTRS });
     buildLang();
     setTimeout(showHint, 900);
