@@ -363,7 +363,7 @@
     });
   }
   var matrixType = "max7219";
-  try { matrixType = localStorage.getItem("pds-matrix-type") || "max7219"; } catch (e) {}
+  try { var requestedMatrix = new URLSearchParams(location.search).get("matrix"); matrixType = (requestedMatrix === "hub75" || requestedMatrix === "max7219") ? requestedMatrix : (localStorage.getItem("pds-matrix-type") || "max7219"); } catch (e) {}
   if (matrixType !== "hub75") matrixType = "max7219";
   window.pdsMatrixType = matrixType;
 
@@ -377,7 +377,7 @@
     if (!panel || panel.querySelector("#pds-matrix-selector")) return;
     var wrap = document.createElement("div");
     wrap.id = "pds-matrix-selector"; wrap.setAttribute("data-pds-notr", "");
-    wrap.innerHTML = '<div class="pds-matrix-heading">Тип матрицы</div><div class="pds-matrix-options" role="group" aria-label="Тип матрицы"><button type="button" data-matrix="max7219" aria-pressed="false">MAX7219</button><button type="button" data-matrix="hub75" aria-pressed="false">HUB75</button></div><p class="pds-matrix-note">MAX7219: глаза — 2 матрицы 8×8, рот — 4, нос — 1. HUB75: единая панель 64×32. Элементы можно перетаскивать по панели.</p>';
+    wrap.innerHTML = '<div class="pds-matrix-heading">Тип матрицы</div><div class="pds-matrix-options" role="group" aria-label="Тип матрицы"><button type="button" data-matrix="max7219" aria-pressed="false">MAX7219</button><button type="button" data-matrix="hub75" aria-pressed="false">HUB75</button></div><p class="pds-matrix-note">MAX7219: глаза — 2 матрицы 8×8, рот — 4, нос — 1. HUB75: цельная панель 64×32. Элементы на панели можно перетаскивать.</p>';
     wrap.querySelectorAll("[data-matrix]").forEach(function (button) {
       button.addEventListener("click", function () {
         matrixType = button.getAttribute("data-matrix");
