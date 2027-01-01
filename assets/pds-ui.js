@@ -315,6 +315,15 @@
   var ATTRS = ["placeholder", "aria-label", "title", "alt"];
   function skip(el) { return !el || el.closest("[data-pds-notr],script,style,textarea"); }
   function doText(n) {
+    var raw = n.nodeValue;
+    if (raw && raw.indexOf("プレビューのパーツをタップするか") >= 0) {
+      var isPawHint = raw.indexOf("パーツごとに色を付けられます") >= 0;
+      var translatedHint = isPawHint
+        ? "Нажми на нужную часть лапы в предпросмотре или выбери её здесь. Для каждой части можно задать свой цвет. Когти, подушечки и манжеты покрыты мягкой тканью минки, лапы — мехом."
+        : "Нажми на нужную часть персонажа в предпросмотре или выбери её здесь. E — шасси между мехом и визором, F — внутренняя часть уха из меха или минки.";
+      ORIG.set(n, raw); SET.set(n, translatedHint); n.nodeValue = translatedHint;
+      return;
+    }
     if (skip(n.parentElement)) return;
     var cur = n.nodeValue;
     if (SET.get(n) !== cur) ORIG.set(n, cur);
