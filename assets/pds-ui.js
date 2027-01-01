@@ -353,7 +353,7 @@
     buttons = buttons.concat(Array.prototype.slice.call(root.querySelectorAll("button")));
     buttons.forEach(function (b) {
       var label = b.textContent.trim();
-      if (label === "Upload" || label === "Загрузить" || label === "Choose file" || label === "Выбрать файл" || label === "Replace file" || label === "Заменить файл") b.style.display = "none";
+      if (label === "Upload" || label === "Загрузить" || label === "Choose file" || label === "Выбрать файл" || label === "Replace file" || label === "Заменить файл" || label === "Download your ref" || label === "Скачать реф-лист" || label === "Скачать лист персонажа") b.style.display = "none";
     });
   }
   var busy = false;
