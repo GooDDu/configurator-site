@@ -294,6 +294,12 @@
     if (lang === "ru") {
       var ruCore = core.replace(/\s+\.$/, "。");
       if (Object.prototype.hasOwnProperty.call(RU, ruCore)) return lead + RU[ruCore] + trail;
+      if (core.indexOf("プレビューのパーツをタップするか") === 0) {
+        var pawHint = core.indexOf("パーツごとに色を付けられます") >= 0;
+        return lead + RU[pawHint
+          ? "プレビューのパーツをタップするか、ここで選びます。パーツごとに色を付けられます。爪・肉球・袖口は短く柔らかい生地のミンキー、手は毛です。"
+          : "プレビューのパーツをタップするか、ここで選びます。Eは毛とバイザーの間のシャーシ、Fは内耳（毛またはミンキー）です。"] + trail;
+      }
     }
     var d = D[core];
     if (d) return lead + (lang === "ru" ? d[d.length - 1] : d[IDX[lang]]) + trail;
