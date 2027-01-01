@@ -330,6 +330,13 @@
     doAttrs(root);
     var w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT), n;
     while ((n = w.nextNode())) { if (n.nodeType === 3) doText(n); else doAttrs(n); }
+    var buttons = [];
+    if (root.matches("button")) buttons.push(root);
+    buttons = buttons.concat(Array.prototype.slice.call(root.querySelectorAll("button")));
+    buttons.forEach(function (b) {
+      var label = b.textContent.trim();
+      if (label === "Upload" || label === "Загрузить" || label === "Choose file" || label === "Выбрать файл" || label === "Replace file" || label === "Заменить файл") b.style.display = "none";
+    });
   }
   var busy = false;
   var mo = new MutationObserver(function (list) {
@@ -349,6 +356,7 @@
     ".hud-corner{display:none!important}",
     "[data-pds=openref]{display:none!important}",
     "@media (min-width:1024px){html.pds-mod [data-pds=openref]{display:inline-flex!important}}",
+    '[data-pds="download"],[data-pds="openref"]{display:none!important}',
     "#pds-lang{position:relative}",
     "#pds-lang>button{display:inline-flex;align-items:center;gap:6px}",
     "#pds-lang ul{position:absolute;right:0;top:calc(100% + 6px);z-index:60;margin:0;padding:6px;list-style:none;min-width:160px;border-radius:14px;background:var(--bg2,#0d1220);border:1px solid var(--line-strong,rgba(255,255,255,.18));box-shadow:0 20px 50px rgba(0,0,0,.45)}",
