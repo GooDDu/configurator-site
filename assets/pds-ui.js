@@ -291,7 +291,10 @@
     if (lang === "en" || !s) return s;
     var lead = s.match(/^\s*/)[0], trail = s.match(/\s*$/)[0], core = s.trim();
     if (!core) return s;
-    if (lang === "ru" && Object.prototype.hasOwnProperty.call(RU, core)) return lead + RU[core] + trail;
+    if (lang === "ru") {
+      var ruCore = core.replace(/\s+\.$/, "。");
+      if (Object.prototype.hasOwnProperty.call(RU, ruCore)) return lead + RU[ruCore] + trail;
+    }
     var d = D[core];
     if (d) return lead + (lang === "ru" ? d[d.length - 1] : d[IDX[lang]]) + trail;
     for (var i = 0; i < RULES.length; i++) { var m = core.match(RULES[i][0]); if (m) return lead + RULES[i][1](m) + trail; }
